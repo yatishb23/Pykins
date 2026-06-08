@@ -51,6 +51,12 @@ async def init_db():
             await conn.execute(text("ALTER TABLE builds ADD COLUMN triggered_by_user_id INTEGER REFERENCES users(id)"))
         except Exception:
             pass
+            
+        # Soft migration for Jobs: add webhook_secret
+        try:
+            await conn.execute(text("ALTER TABLE jobs ADD COLUMN webhook_secret VARCHAR(255)"))
+        except Exception:
+            pass
 
         await conn.run_sync(Base.metadata.create_all)
 

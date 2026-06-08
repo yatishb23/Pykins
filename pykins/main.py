@@ -21,11 +21,9 @@ from pykins.services.queue_service import build_queue
 from pykins.services.auth_service import create_default_admin
 
 # Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
+from pykins.observability import setup_observability
+# (Logging will be configured by setup_observability inside the app init,
+# but we can grab the logger here for module level use)
 logger = logging.getLogger("pykins")
 
 
@@ -80,6 +78,9 @@ app = FastAPI(
     openapi_url="/api/openapi.json",
 )
 
+# Setup Observability (Metrics & Structured Logging)
+setup_observability(app)
+
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
@@ -97,6 +98,7 @@ from pykins.api.system import router as system_router
 from pykins.api.auth import router as auth_router
 from pykins.api.websocket import router as ws_router
 from pykins.api.secrets import router as secrets_router
+from pykins.api.webhooks import router as webhooks_router
 
 app.include_router(jobs_router)
 app.include_router(builds_router)
@@ -105,6 +107,7 @@ app.include_router(system_router)
 app.include_router(auth_router)
 app.include_router(secrets_router)
 app.include_router(ws_router)
+app.include_router(webhooks_router)
 
 # Serve static web dashboard
 web_dir = Path(__file__).parent.parent / "web"

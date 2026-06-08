@@ -288,12 +288,7 @@ window.DashboardComponent = {
   },
 
   createJob() {
-    window.router.navigate('/jobs');
-    setTimeout(() => {
-      if (window.JobListComponent && window.JobListComponent.openCreateModal) {
-        window.JobListComponent.openCreateModal();
-      }
-    }, 200);
+    window.router.navigate('/jobs/create');
   },
 
   _formatDuration(seconds) {

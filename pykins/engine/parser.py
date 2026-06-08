@@ -48,6 +48,15 @@ def parse_pipeline(yaml_str: str) -> PipelineDefinition:
 
     try:
         pipeline = PipelineDefinition(**pipeline_data)
+        
+        # Validate that each step has either run or uses, but not both
+        for stage in pipeline.stages:
+            for step in stage.steps:
+                if step.run and step.uses:
+                    raise ValueError(f"Step '{step.name or 'unnamed'}' cannot have both 'run' and 'uses'")
+                if not step.run and not step.uses:
+                    raise ValueError(f"Step '{step.name or 'unnamed'}' must have either 'run' or 'uses'")
+                    
     except Exception as e:
         raise PipelineParseError(f"Pipeline validation failed: {e}") from e
 

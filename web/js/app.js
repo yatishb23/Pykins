@@ -47,6 +47,14 @@
         return window.JobListComponent.render(params);
       }, { title: 'Jobs', requiresAuth: true });
 
+      router.route('/jobs/create', (params) => {
+        return window.JobFormComponent.render(params);
+      }, { title: 'Create Pipeline', requiresAuth: true });
+
+      router.route('/jobs/:id/edit', (params) => {
+        return window.JobFormComponent.render(params);
+      }, { title: 'Edit Pipeline', requiresAuth: true });
+
       router.route('/jobs/:id', (params) => {
         return window.JobDetailComponent.render(params);
       }, { title: 'Job Detail', requiresAuth: true });

@@ -44,7 +44,13 @@ async def run_step(
     Returns:
         StepResult with exit code, output, and timing.
     """
-    step_name = step.name or step.run or "unnamed step"
+    step_name = step.name or step.run or step.uses or "unnamed step"
+    
+    # If the step uses a native action plugin
+    if step.uses:
+        from pykins.engine.actions import run_action
+        return await run_action(step, env or {}, log_callback, cancel_event)
+        
     command = step.run
     if not command:
         return StepResult(

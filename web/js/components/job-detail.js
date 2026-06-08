@@ -83,7 +83,7 @@ window.JobDetailComponent = {
               <button class="btn btn-primary" onclick="JobDetailComponent.triggerBuild()">
                 <i class="fa-solid fa-play"></i> Build Now
               </button>
-              <button class="btn btn-secondary" onclick="JobDetailComponent.openEditModal()">
+              <button class="btn btn-secondary" onclick="window.router.navigate('/jobs/' + JobDetailComponent._job.id + '/edit')">
                 <i class="fa-solid fa-pen"></i> Edit
               </button>
             </div>
@@ -228,83 +228,6 @@ window.JobDetailComponent = {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-play"></i> Build Now';
       }
-    }
-  },
-
-  openEditModal() {
-    if (!this._job) return;
-    const job = this._job;
-    const root = document.getElementById('modal-root');
-    root.innerHTML = `
-      <div class="modal-overlay" onclick="JobDetailComponent.closeModal(event)">
-        <div class="modal" onclick="event.stopPropagation()">
-          <div class="modal-header">
-            <h2 class="modal-title">Edit Job</h2>
-            <button class="btn btn-ghost btn-icon sm" onclick="JobDetailComponent.closeModal()"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <form onsubmit="JobDetailComponent.handleEdit(event)">
-            <div class="modal-body">
-              <div class="form-group">
-                <label class="form-label">Job Name *</label>
-                <input class="form-input" id="edit-job-name" type="text" value="${this._escapeAttr(job.name || '')}" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Description</label>
-                <input class="form-input" id="edit-job-desc" type="text" value="${this._escapeAttr(job.description || '')}">
-              </div>
-              <div class="form-group">
-                <label class="form-label">SCM Repository URL</label>
-                <input class="form-input" id="edit-job-scm" type="text" value="${this._escapeAttr(job.scm_url || job.scmUrl || '')}">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Branch</label>
-                <input class="form-input" id="edit-job-branch" type="text" value="${this._escapeAttr(job.branch || 'main')}">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Pipeline (YAML)</label>
-                <textarea class="form-textarea" id="edit-job-pipeline" rows="10">${this._escape(job.pipeline || job.pipeline_yaml || '')}</textarea>
-              </div>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" onclick="JobDetailComponent.closeModal()">Cancel</button>
-              <button type="submit" class="btn btn-primary" id="edit-job-submit">Save Changes</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    `;
-  },
-
-  closeModal(event) {
-    if (event && event.target !== event.currentTarget) return;
-    document.getElementById('modal-root').innerHTML = '';
-  },
-
-  async handleEdit(e) {
-    e.preventDefault();
-    if (!this._job) return;
-    const btn = document.getElementById('edit-job-submit');
-
-    const jobData = {
-      name: document.getElementById('edit-job-name').value.trim(),
-      description: document.getElementById('edit-job-desc').value.trim(),
-      scm_url: document.getElementById('edit-job-scm').value.trim(),
-      scm_branch: document.getElementById('edit-job-branch').value.trim(),
-      pipeline_yaml: document.getElementById('edit-job-pipeline').value.trim(),
-    };
-
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> Saving...';
-
-    try {
-      await window.api.updateJob(this._job.id, jobData);
-      window.PykeinsApp.toast('Job updated successfully', 'success');
-      this.closeModal();
-      this.render({ id: this._job.id });
-    } catch (err) {
-      window.PykeinsApp.toast(err.message, 'error');
-      btn.disabled = false;
-      btn.textContent = 'Save Changes';
     }
   },
 

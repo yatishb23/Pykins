@@ -12,6 +12,7 @@ class JobCreate(BaseModel):
     pipeline_yaml: str = Field(..., min_length=1)
     scm_url: str | None = None
     scm_branch: str = "main"
+    webhook_secret: str | None = None
 
 
 class JobUpdate(BaseModel):
@@ -21,6 +22,7 @@ class JobUpdate(BaseModel):
     pipeline_yaml: str | None = None
     scm_url: str | None = None
     scm_branch: str | None = None
+    webhook_secret: str | None = None
     enabled: bool | None = None
 
 
@@ -32,6 +34,7 @@ class JobResponse(BaseModel):
     pipeline_yaml: str
     scm_url: str | None
     scm_branch: str
+    webhook_secret: str | None
     enabled: bool
     last_build_number: int
     created_at: datetime

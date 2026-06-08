@@ -28,11 +28,24 @@ async def create_job(session: AsyncSession, data: JobCreate) -> Job:
         pipeline_yaml=data.pipeline_yaml,
         scm_url=data.scm_url,
         scm_branch=data.scm_branch,
+        webhook_secret=data.webhook_secret,
     )
     session.add(job)
     await session.flush()
     await session.refresh(job)
     return job
+
+async def get_jobs_by_scm(session: AsyncSession, scm_url: str, branch: str) -> list[Job]:
+    """Find all enabled jobs matching a specific repository and branch."""
+    # Note: in real-world you'd want robust URL matching (ignoring .git, ssh vs https).
+    # Here we do a simple exact/ilike match for demonstration.
+    result = await session.execute(
+        select(Job)
+        .where(Job.enabled == True)
+        .where(Job.scm_url.ilike(f"%{scm_url}%"))
+        .where(Job.scm_branch == branch)
+    )
+    return list(result.scalars().all())
 
 
 async def get_job(session: AsyncSession, job_id: int) -> Job | None:

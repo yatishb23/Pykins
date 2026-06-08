@@ -6,6 +6,8 @@ from pydantic import BaseModel, Field
 class StepDefinition(BaseModel):
     """A single build step within a stage."""
     run: str | None = None
+    uses: str | None = None
+    with_args: dict[str, str] | None = Field(None, alias="with")
     name: str | None = None
     working_dir: str | None = None
     env: dict[str, str] | None = None

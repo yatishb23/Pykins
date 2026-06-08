@@ -20,6 +20,7 @@ class Job(Base):
     pipeline_yaml: Mapped[str] = mapped_column(Text, nullable=False)
     scm_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     scm_branch: Mapped[str] = mapped_column(String(255), default="main")
+    webhook_secret: Mapped[str | None] = mapped_column(String(255), nullable=True)
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     last_build_number: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(

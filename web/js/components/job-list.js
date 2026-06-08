@@ -14,7 +14,7 @@ window.JobListComponent = {
             <span class="search-bar-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
             <input type="text" placeholder="Search jobs..." id="job-search" oninput="JobListComponent.onSearch(this.value)">
           </div>
-          <button class="btn btn-primary" onclick="JobListComponent.openCreateModal()">
+          <button class="btn btn-primary" onclick="window.router.navigate('/jobs/create')">
             <i class="fa-solid fa-plus"></i> New Job
           </button>
         </div>
@@ -45,7 +45,7 @@ window.JobListComponent = {
             <div class="empty-state-icon"><i class="fa-solid fa-box-open"></i></div>
             <h2 class="empty-state-title">No jobs yet</h2>
             <p class="empty-state-desc">Create your first CI/CD job to start building, testing, and deploying your projects.</p>
-            <button class="btn btn-primary" onclick="JobListComponent.openCreateModal()">
+            <button class="btn btn-primary" onclick="window.router.navigate('/jobs/create')">
               <i class="fa-solid fa-plus"></i> Create Your First Job
             </button>
           </div>
@@ -61,7 +61,7 @@ window.JobListComponent = {
           <div class="empty-state-icon"><i class="fa-solid fa-box-open"></i></div>
           <h2 class="empty-state-title">No jobs yet</h2>
           <p class="empty-state-desc">Create your first CI/CD job to get started.</p>
-          <button class="btn btn-primary" onclick="JobListComponent.openCreateModal()">
+          <button class="btn btn-primary" onclick="window.router.navigate('/jobs/create')">
             <i class="fa-solid fa-plus"></i> Create Your First Job
           </button>
         </div>
@@ -156,91 +156,6 @@ window.JobListComponent = {
       this._loadJobs();
     } catch (err) {
       window.PykeinsApp.toast(err.message, 'error');
-    }
-  },
-
-  openCreateModal() {
-    const root = document.getElementById('modal-root');
-    root.innerHTML = `
-      <div class="modal-overlay" onclick="JobListComponent.closeModal(event)">
-        <div class="modal" onclick="event.stopPropagation()">
-          <div class="modal-header">
-            <h2 class="modal-title">Create New Job</h2>
-            <button class="btn btn-ghost btn-icon sm" onclick="JobListComponent.closeModal()"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <form onsubmit="JobListComponent.handleCreate(event)">
-            <div class="modal-body">
-              <div class="form-group">
-                <label class="form-label">Job Name *</label>
-                <input class="form-input" id="create-job-name" type="text" placeholder="e.g. my-api-server" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Description</label>
-                <input class="form-input" id="create-job-desc" type="text" placeholder="What does this job do?">
-              </div>
-              <div class="form-group">
-                <label class="form-label">SCM Repository URL</label>
-                <input class="form-input" id="create-job-scm" type="text" placeholder="https://github.com/user/repo.git">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Branch</label>
-                <input class="form-input" id="create-job-branch" type="text" placeholder="main" value="main">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Pipeline (YAML)</label>
-                <textarea class="form-textarea" id="create-job-pipeline" placeholder="stages:
-  - name: Build
-    steps:
-      - run: echo 'Building...'
-  - name: Test
-    steps:
-      - run: echo 'Testing...'"
-                rows="10"></textarea>
-              </div>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" onclick="JobListComponent.closeModal()">Cancel</button>
-              <button type="submit" class="btn btn-primary" id="create-job-submit">Create Job</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    `;
-  },
-
-  closeModal(event) {
-    if (event && event.target !== event.currentTarget) return;
-    document.getElementById('modal-root').innerHTML = '';
-  },
-
-  async handleCreate(e) {
-    e.preventDefault();
-    const btn = document.getElementById('create-job-submit');
-    const name = document.getElementById('create-job-name').value.trim();
-    const description = document.getElementById('create-job-desc').value.trim();
-    const scm_url = document.getElementById('create-job-scm').value.trim();
-    const branch = document.getElementById('create-job-branch').value.trim();
-    const pipeline = document.getElementById('create-job-pipeline').value.trim();
-
-    if (!name) return;
-
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> Creating...';
-
-    try {
-      const jobData = { name, description };
-      if (scm_url) jobData.scm_url = scm_url;
-      if (branch) jobData.scm_branch = branch;
-      if (pipeline) jobData.pipeline_yaml = pipeline;
-
-      await window.api.createJob(jobData);
-      window.PykeinsApp.toast(`Job "${name}" created successfully`, 'success');
-      this.closeModal();
-      this._loadJobs();
-    } catch (err) {
-      window.PykeinsApp.toast(err.message, 'error');
-      btn.disabled = false;
-      btn.textContent = 'Create Job';
     }
   },
 
